@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Online Food Ordering</title>
+  <style>
+    body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;   /* Horizontal center */
+    align-items: center;       /* Vertical center */
+    background: #fafafa;
+    }
+
+    .container {
+    text-align: center;
+    padding: 20px;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .item {
+      margin: 5px 0;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #f9f9f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #bill {
+      margin-top: 20px;
+      padding: 15px;
+      border-top: 2px solid #000;
+      font-size: 16px;
+      background: #f1f1f1;
+      border-radius: 8px;
+      width: 350px;
+    }
+    button {
+      margin-left: 10px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .actions {
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">    
+  <h2>Online Food Ordering System</h2>
+
+  <label for="foodSelect">Choose an item:</label>
+  <select id="foodSelect">
+    <option value="">--Select--</option>
+    <option value="Pizza">Pizza - ₹150</option>
+    <option value="Burger">Burger - ₹80</option>
+    <option value="Fries">French Fries - ₹60</option>
+    <option value="Sandwich">Sandwich - ₹70</option>
+    <option value="Cold Drink">Cold Drink - ₹40</option>
+  </select>
+  <button onclick="addItem()">Add</button>
+
+  <h3>Selected Items:</h3>
+  <div id="orderList"></div>
+
+  <div id="bill">
+    <p>Subtotal: ₹<span id="subtotal">0</span></p>
+    <p>GST (5%): ₹<span id="gst">0</span></p>
+    <p>Discount: ₹<span id="discount">0</span></p>
+    <hr>
+    <p><strong>Total Payable: ₹<span id="total">0</span></strong></p>
+  </div>
+
+  <div class="actions">
+    <button onclick="checkout()">Checkout</button>
+    <button onclick="clearOrder()">Clear All</button>
+  </div>
+
+  <script>
+    const prices = {
+      "Pizza": 150,
+      "Burger": 80,
+      "Fries": 60,
+      "Sandwich": 70,
+      "Cold Drink": 40
+    };
+
+    let order = []; // store selected items
+
+    function addItem() {
+      const select = document.getElementById("foodSelect");
+      const selectedItem = select.value;
+
+      if (selectedItem === "") {
+        alert("Please select an item!");
+        return;
+      }
+
+      const price = prices[selectedItem];
+      const item = { name: selectedItem, price: price };
+      order.push(item);
+
+      renderOrder();
+    }
+
+    function deleteItem(index) {
+      order.splice(index, 1); // remove one item
+      renderOrder();
+    }
+
+    function clearOrder() {
+      order = [];
+      renderOrder();
+    }
+
+function checkout() {
+  if (order.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+  const subtotal = order.reduce((sum, item) => sum + item.price, 0);
+  const gst = subtotal * 0.05;
+  const discount = subtotal > 199 ? subtotal * 0.10 : 0;
+  const total = subtotal + gst - discount;
+
+  alert(
+    `----- Checkout Bill -----\n\n` +
+    `Subtotal: ₹${subtotal.toFixed(2)}\n` +
+    `GST (5%): ₹${gst.toFixed(2)}\n` +
+    `Discount: ₹${discount.toFixed(2)}\n\n` +
+    `Total Payable: ₹${total.toFixed(2)}\n\nThank you for your order! 🍴`
+  );
+
+  // Reset session after checkout
+  clearOrder();
+}
+
+    function renderOrder() {
+      const orderList = document.getElementById("orderList");
+      orderList.innerHTML = ""; // clear old list
+
+      let subtotal = 0;
+
+      order.forEach((item, index) => {
+        subtotal += item.price;
+
+        const itemDiv = document.createElement("div");
+        itemDiv.classList.add("item");
+        itemDiv.innerHTML = `
+          <span><strong>${item.name}</strong> - ₹${item.price}</span>
+          <button onclick="deleteItem(${index})">Delete</button>
+        `;
+        orderList.appendChild(itemDiv);
+      });
+
+      // calculate bill
+      const gst = subtotal * 0.05;
+      const discount = subtotal > 199 ? subtotal * 0.10 : 0;
+      const total = subtotal + gst - discount;
+
+      // update UI
+      document.getElementById("subtotal").innerText = subtotal.toFixed(2);
+      document.getElementById("gst").innerText = gst.toFixed(2);
+      document.getElementById("discount").innerText = discount.toFixed(2);
+      document.getElementById("total").innerText = total.toFixed(2);
+    }
+  </script>
+</div> 
+</body>
+</html>
